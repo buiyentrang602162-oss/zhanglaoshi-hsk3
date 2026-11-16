@@ -3417,6 +3417,7 @@ const ICP = {
   headphones: '<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="4" y="14" width="4" height="7" rx="2"/><rect x="16" y="14" width="4" height="7" rx="2"/>',
   bulb: '<path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',
   eye: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  refresh: '<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/>',
   mic: '<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v1a7 7 0 0 0 14 0v-1"/><path d="M12 18v4"/><path d="M8 22h8"/>',
   check: '<circle cx="12" cy="12" r="9"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',
   sound: '<path d="M15 8a5 5 0 0 1 0 8"/><path d="M17.7 5a9 9 0 0 1 0 14"/><path d="M6 15H4a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1h2l3.5-4.5A.8.8 0 0 1 11 5v14a.8.8 0 0 1-1.5.5L6 15"/>'
@@ -4756,7 +4757,7 @@ function speakRepeat(box, list, mode) {
       ${result ? `<div class="score-ring">${result.score}<span style="font-size:20px">/100</span></div>
         <div style="font-weight:800;font-size:20px">${result.score >= CONFIG.pronGood ? '很好！Rất tốt!' : result.score >= CONFIG.pronOk ? '不错！Khá lắm!' : '再试一次！Thử lại nhé!'}</div>
         <div class="heard">Máy nghe được: <span class="zh">${esc(result.heard || '(không nhận ra)')}</span>${result.score < 100 ? ' · Chữ <b style="color:var(--red)">đỏ</b> là chỗ nói sai/thiếu, bấm vào để nghe lại' : ''}</div>` : ''}
-      <div class="row" style="justify-content:center;margin-top:16px"><button class="btn ghost small" id="pv">← Câu trước</button><button class="btn ghost small" id="nx">Câu sau →</button></div>
+      <div class="row" style="justify-content:center;margin-top:16px"><button class="btn ghost small" id="pv">← Câu trước</button>${result ? `<button class="btn small" id="redo">${icT('refresh','Làm lại câu này')}</button>` : ''}<button class="btn ghost small" id="nx">Câu sau →</button></div>
       ${!SR ? `<div class="note" style="margin-top:14px;text-align:left">Trình duyệt này chưa hỗ trợ nhận dạng giọng nói. Hãy mở trang bằng <b>Chrome</b> hoặc <b>Edge</b>.</div>` : ''}
       <div class="note" style="margin-top:14px;text-align:left;font-size:13px">ℹ️ Chạy tốt nhất trên Chrome/Edge và cần cho phép micro. Máy chấm theo âm tiết nhận dạng được, <b>chưa chấm chính xác thanh điệu</b>.</div>
     </div>`;
@@ -4765,6 +4766,7 @@ function speakRepeat(box, list, mode) {
     if ($('#show')) $('#show').onclick = () => { shown = true; draw(); speakSlow(s[0]); };
     $('#pv').onclick = () => { k = (k - 1 + list.length) % list.length; shown = false; draw(); if (mode !== 'vi') setTimeout(() => speakSlow(list[k][0]), 200); };
     $('#nx').onclick = () => { k = (k + 1) % list.length; shown = false; draw(); if (mode !== 'vi') setTimeout(() => speakSlow(list[k][0]), 200); };
+    if ($('#redo')) $('#redo').onclick = () => { shown = false; draw(); if (mode !== 'vi') setTimeout(() => speakSlow(s[0]), 200); };
     box.querySelectorAll('.rec-sent .r,.rec-sent .g').forEach(sp => sp.onclick = () => speak(sp.dataset.c, .6));
     const mic = $('#mic');
     $('#myv').onclick = () => { if (myURL) { try { speechSynthesis.cancel(); } catch (e) {} new Audio(myURL).play().catch(() => {}); } };
